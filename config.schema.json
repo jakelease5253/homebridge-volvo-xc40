@@ -1,9 +1,9 @@
 {
-  "pluginAlias": "VolvoXC90",
+  "pluginAlias": "VolvoXC40",
   "pluginType": "platform",
   "singular": true,
   "customUi": true,
-  "headerDisplay": "Control your Volvo XC90 2016 from Apple Home via the Volvo Connected Vehicle API v2. Get your VCC API Key at [developer.volvocars.com](https://developer.volvocars.com).\n\n**OAuth setup (recommended):** Register and publish an app at developer.volvocars.com to get your Client ID and Client Secret. Run `npm run oauth` from the plugin directory to get an initial refresh token. Paste the three values below, save, and restart. The plugin rotates the token automatically after that.\n\n**OTP setup (legacy):** Fill in email, password, VCC API Key, and VIN. Save and restart — Volvo will email you a 6-digit OTP. Paste it into the OTP field, save, and restart again. Remove email, password, and OTP once authenticated.",
+  "headerDisplay": "Control your Volvo from Apple Home via the Volvo Connected Vehicle API v2. Get your VCC API Key at [developer.volvocars.com](https://developer.volvocars.com).\n\n**OAuth setup (recommended):** Register and publish an app at developer.volvocars.com to get your Client ID and Client Secret. Run `npm run oauth` from the plugin directory to get an initial refresh token. Paste the three values below, save, and restart. The plugin rotates the token automatically after that.\n\n**OTP setup (legacy):** Fill in email, password, VCC API Key, and VIN. Save and restart — Volvo will email you a 6-digit OTP. Paste it into the OTP field, save, and restart again. Remove email, password, and OTP once authenticated.",
   "schema": {
     "type": "object",
     "required": ["vccApiKey", "vin"],
@@ -11,7 +11,7 @@
       "name": {
         "title": "Platform name",
         "type": "string",
-        "default": "Volvo XC90"
+        "default": "Volvo"
       },
       "vccApiKey": {
         "title": "VCC API Key",
@@ -73,7 +73,7 @@
         "default": 70,
         "minimum": 10,
         "maximum": 150,
-        "description": "Used to calculate fuel percentage. The XC90 2016 tank is 70 L — only change this if your variant differs."
+        "description": "Used to calculate fuel percentage. Set to match your car — e.g. 70 L for an XC90, 54 L for an XC40."
       },
       "engineStartDuration": {
         "title": "Engine start duration (minutes)",
@@ -302,7 +302,7 @@
     {
       "type": "fieldset",
       "title": "Vehicle",
-      "description": "Specs specific to your car. Defaults match the XC90 2016 T8 PHEV.",
+      "description": "Specs specific to your car.",
       "expandable": true,
       "expanded": false,
       "items": ["tankCapacityLiters", "engineStartDuration", "serviceIntervalMonths", "serviceIntervalKm"]

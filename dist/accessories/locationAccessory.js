@@ -22,7 +22,7 @@ class LocationAccessory {
         this.homeLat = platform.config.homeLatitude ?? 0;
         this.homeLon = platform.config.homeLongitude ?? 0;
         this.radiusMetres = platform.config.homeRadiusMeters ?? 200;
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Location');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Location');
         this.service = accessory.getService(Service.OccupancySensor)
             || accessory.addService(Service.OccupancySensor, 'Car at Home', 'location');
         this.service.addOptionalCharacteristic(Characteristic.ConfiguredName);

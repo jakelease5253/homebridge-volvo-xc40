@@ -24,7 +24,7 @@ export class DoorsAccessory {
   ) {
     const { Service, Characteristic } = platform;
 
-    setAccessoryInfo(platform, accessory, 'XC90 — Doors');
+    setAccessoryInfo(platform, accessory, 'Volvo — Doors');
 
     // Summary sensor added first — HomeKit uses the first service as the tile state
     const summary = accessory.services.find(s => s.subtype === 'summary' && s.UUID === Service.ContactSensor.UUID)

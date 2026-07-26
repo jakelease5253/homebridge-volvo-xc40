@@ -85,7 +85,7 @@ async function main() {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     console.log('');
     hr();
-    console.log(' Volvo OAuth Setup — homebridge-volvo-xc90');
+    console.log(' Volvo OAuth Setup — homebridge-volvo-xc40');
     hr();
     console.log('');
     console.log('Before you begin:');

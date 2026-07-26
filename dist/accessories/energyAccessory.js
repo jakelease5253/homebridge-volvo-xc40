@@ -14,7 +14,7 @@ class EnergyAccessory {
         this.tankRange = 1;
         const { Service, Characteristic } = platform;
         this.tankCapacity = platform.config.tankCapacityLiters ?? 70;
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Fuel');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Fuel');
         // Remove legacy unsubtyped Battery service left by the old FuelAccessory
         const legacyBattery = accessory.getService(Service.Battery);
         if (legacyBattery && !legacyBattery.subtype)

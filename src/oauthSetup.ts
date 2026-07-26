@@ -55,7 +55,7 @@ async function main(): Promise<void> {
 
   console.log('');
   hr();
-  console.log(' Volvo OAuth Setup — homebridge-volvo-xc90');
+  console.log(' Volvo OAuth Setup — homebridge-volvo-xc40');
   hr();
   console.log('');
   console.log('Before you begin:');

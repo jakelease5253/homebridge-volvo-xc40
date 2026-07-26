@@ -1,7 +1,7 @@
 {
-  "name": "homebridge-volvo-xc90",
+  "name": "homebridge-volvo-xc40",
   "version": "2.0.0",
-  "description": "Homebridge plugin for Volvo XC90 2016 (Sensus) via Volvo Connected Vehicle API v2 — petrol-only fork with imperial units",
+  "description": "Homebridge plugin for Volvo vehicles via the Volvo Connected Vehicle API v2 — fuel, range (km or miles), locks, climate, diagnostics, and more",
   "author": "Codzelerate <contact@codzelerate.com>",
   "license": "MIT",
   "main": "dist/index.js",
@@ -13,11 +13,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/jakelease5253/homebridge-volvo-xc90.git"
+    "url": "https://github.com/jakelease5253/homebridge-volvo-xc40.git"
   },
-  "homepage": "https://github.com/jakelease5253/homebridge-volvo-xc90#readme",
+  "homepage": "https://github.com/jakelease5253/homebridge-volvo-xc40#readme",
   "bugs": {
-    "url": "https://github.com/jakelease5253/homebridge-volvo-xc90/issues"
+    "url": "https://github.com/jakelease5253/homebridge-volvo-xc40/issues"
   },
   "scripts": {
     "build": "rm -rf dist && tsc",
@@ -29,7 +29,7 @@
     "homebridge-plugin",
     "homebridge",
     "volvo",
-    "xc90",
+    "xc40",
     "homekit",
     "volvo-on-call"
   ],

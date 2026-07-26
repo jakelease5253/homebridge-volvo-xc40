@@ -7,7 +7,6 @@ function setAccessoryInfo(platform, accessory, model) {
         .setCharacteristic(Characteristic.Manufacturer, 'Volvo Cars')
         .setCharacteristic(Characteristic.Model, model)
         .setCharacteristic(Characteristic.SerialNumber, platform.config.vin ?? 'unknown')
-        .setCharacteristic(Characteristic.FirmwareRevision, platform.pluginVersion)
-        .setCharacteristic(Characteristic.HardwareRevision, '2016');
+        .setCharacteristic(Characteristic.FirmwareRevision, platform.pluginVersion);
 }
 //# sourceMappingURL=accessoryInfo.js.map

@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0] - 2026-07-26 (fork)
 
-Personal fork of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzelerate/homebridge-volvo-xc90) for petrol-only variants.
+Personal fork of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzelerate/homebridge-volvo-xc90) for petrol-only variants. Works with any Volvo supported by the Connected Vehicle API.
+
+### Changed (rename)
+- Plugin renamed to `homebridge-volvo-xc40`; platform alias is now `VolvoXC40` (update the `platform` value in config.json when migrating).
+- Model-specific XC90 references removed from accessory names, settings UI, and docs.
+- Auth state now lives in `homebridge-volvo-xc40.json`; tokens are migrated automatically from the old `homebridge-volvo-xc90.json` if present.
 
 ### Added
 - `imperialUnits` config option — displays tank range in miles instead of kilometres (the Volvo API reports km; values are converted for display). Toggle available in the custom settings UI under Fuel.

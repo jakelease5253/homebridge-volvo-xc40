@@ -153,7 +153,20 @@ class VolvoPlatform {
         this.Service = hbApi.hap.Service;
         this.Characteristic = hbApi.hap.Characteristic;
         this.config = config;
-        this.storageFile = path.join(hbApi.user.storagePath(), 'homebridge-volvo-xc90.json');
+        this.storageFile = path.join(hbApi.user.storagePath(), 'homebridge-volvo-xc40.json');
+        // Migrate auth state from the pre-rename plugin so an existing install keeps its tokens.
+        // Only runs when the new state file doesn't exist yet; the old plugin must be removed
+        // afterwards, since two plugins rotating the same refresh token invalidate each other.
+        const legacyStorageFile = path.join(hbApi.user.storagePath(), 'homebridge-volvo-xc90.json');
+        if (!fs.existsSync(this.storageFile) && fs.existsSync(legacyStorageFile)) {
+            try {
+                fs.copyFileSync(legacyStorageFile, this.storageFile);
+                this.log.info('Migrated auth state from homebridge-volvo-xc90.json — remove the old plugin to avoid token conflicts');
+            }
+            catch (err) {
+                this.log.warn('Could not migrate legacy auth state:', err.message);
+            }
+        }
         const debugFn = this.config.debug
             ? (msg) => this.log.info(`[DEBUG] ${msg}`)
             : undefined;
@@ -251,7 +264,7 @@ class VolvoPlatform {
             if (!refreshToken) {
                 this.log.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
                 this.log.error('OAuth is configured but no refresh token was found.');
-                this.log.error('Re-authenticate: Homebridge UI → Plugins → Volvo XC90 → Settings → Re-configure OAuth');
+                this.log.error('Re-authenticate: Homebridge UI → Plugins → Volvo plugin → Settings → Re-configure OAuth');
                 this.log.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
                 return false;
             }
@@ -385,7 +398,7 @@ class VolvoPlatform {
             this.log.warn('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             this.log.warn('OTP sent to your Volvo ID email address.');
             this.log.warn('1. Check your email for a 6-digit code from Volvo');
-            this.log.warn('2. Open Homebridge UI → Plugins → Volvo XC90 → Settings');
+            this.log.warn('2. Open Homebridge UI → Plugins → Volvo plugin → Settings');
             this.log.warn('3. Paste the code into the "One-Time Password (OTP)" field');
             this.log.warn('4. Save and restart Homebridge');
             this.log.warn('After login, you can remove email, password, and OTP from settings.');
@@ -413,14 +426,14 @@ class VolvoPlatform {
             // Grant has already passed 6 months — likely why auth is about to fail
             this.log.warn('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             this.log.warn('Your OAuth grant is over 6 months old and may be hard-expired by Volvo.');
-            this.log.warn('Re-authenticate: Homebridge UI → Plugins → Volvo XC90 → Settings → Re-configure OAuth');
+            this.log.warn('Re-authenticate: Homebridge UI → Plugins → Volvo plugin → Settings → Re-configure OAuth');
             this.log.warn('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
         }
         else if (leftMs <= WARN_THRESHOLD_MS) {
             this.log.warn('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             this.log.warn(`OAuth grant expires in ~${leftDays} day(s) (Volvo enforces a 6-month hard limit).`);
             this.log.warn('Re-authenticate before it expires to avoid interruption:');
-            this.log.warn('Homebridge UI → Plugins → Volvo XC90 → Settings → Re-configure OAuth');
+            this.log.warn('Homebridge UI → Plugins → Volvo plugin → Settings → Re-configure OAuth');
             this.log.warn('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
         }
         else {
@@ -447,7 +460,7 @@ class VolvoPlatform {
         else {
             this.log.error('OAuth token refresh failed — your session may have expired.');
         }
-        this.log.error('Re-authenticate: Homebridge UI → Plugins → Volvo XC90 → Settings → Re-configure OAuth');
+        this.log.error('Re-authenticate: Homebridge UI → Plugins → Volvo plugin → Settings → Re-configure OAuth');
         this.log.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     }
     async logSupportedCommands() {

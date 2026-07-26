@@ -12,6 +12,5 @@ export function setAccessoryInfo(
     .setCharacteristic(Characteristic.Manufacturer, 'Volvo Cars')
     .setCharacteristic(Characteristic.Model, model)
     .setCharacteristic(Characteristic.SerialNumber, platform.config.vin ?? 'unknown')
-    .setCharacteristic(Characteristic.FirmwareRevision, platform.pluginVersion)
-    .setCharacteristic(Characteristic.HardwareRevision, '2016');
+    .setCharacteristic(Characteristic.FirmwareRevision, platform.pluginVersion);
 }

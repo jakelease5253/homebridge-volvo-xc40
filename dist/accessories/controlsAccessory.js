@@ -16,7 +16,7 @@ class ControlsAccessory {
         this.climateActive = false;
         this.engineRunning = false;
         const { Service, Characteristic } = platform;
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Controls');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Controls');
         // Remove legacy unsubtyped Switch service left by the old ClimateAccessory
         const legacySwitch = accessory.services.find(s => s.UUID === Service.Switch.UUID && !s.subtype);
         if (legacySwitch)

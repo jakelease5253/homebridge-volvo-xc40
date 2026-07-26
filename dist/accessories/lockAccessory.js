@@ -8,7 +8,7 @@ class LockAccessory {
         this.accessory = accessory;
         this.opts = opts;
         const { Service, Characteristic } = platform;
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Lock');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Lock');
         this.service = accessory.getService(Service.LockMechanism)
             || accessory.addService(Service.LockMechanism);
         this.currentState = Characteristic.LockCurrentState.UNKNOWN;

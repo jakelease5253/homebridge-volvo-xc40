@@ -16,7 +16,7 @@ class WindowsAccessory {
         this.opts = opts;
         this.services = new Map();
         const { Service, Characteristic } = platform;
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Windows');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Windows');
         // Summary sensor drives the tile — find by subtype so renames don't cause conflicts
         const summary = accessory.services.find(s => s.subtype === 'summary' && s.UUID === Service.ContactSensor.UUID)
             || accessory.addService(Service.ContactSensor, 'All Windows', 'summary');

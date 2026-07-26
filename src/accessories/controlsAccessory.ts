@@ -19,7 +19,7 @@ export class ControlsAccessory {
   ) {
     const { Service, Characteristic } = platform;
 
-    setAccessoryInfo(platform, accessory, 'XC90 — Controls');
+    setAccessoryInfo(platform, accessory, 'Volvo — Controls');
 
     // Remove legacy unsubtyped Switch service left by the old ClimateAccessory
     const legacySwitch = accessory.services.find(s => s.UUID === Service.Switch.UUID && !s.subtype);

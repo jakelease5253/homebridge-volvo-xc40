@@ -5,7 +5,7 @@
  * Usage:
  *   node test-location.mjs
  *
- * Reads the stored refresh token from ~/.homebridge/homebridge-volvo-xc90.json
+ * Reads the stored refresh token from ~/.homebridge/homebridge-volvo-xc40.json
  * so no credentials need to be entered manually.
  */
 
@@ -28,7 +28,7 @@ function findFile(filename) {
   throw new Error(`Could not find ${filename} — tried: ${candidates.join(', ')}`);
 }
 
-const STATE_FILE = findFile('homebridge-volvo-xc90.json');
+const STATE_FILE = findFile('homebridge-volvo-xc40.json');
 const CONFIG_FILE = findFile('config.json');
 console.log(`Using state:  ${STATE_FILE}`);
 console.log(`Using config: ${CONFIG_FILE}`);
@@ -43,9 +43,9 @@ if (!refreshToken) {
 
 // ── Load VCC API key and VIN from config ──────────────────────────────────────
 const config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf-8'));
-const platform = config.platforms?.find(p => p.platform === 'VolvoXC90');
+const platform = config.platforms?.find(p => p.platform === 'VolvoXC40');
 if (!platform) {
-  console.error('VolvoXC90 platform not found in config.json');
+  console.error('VolvoXC40 platform not found in config.json');
   process.exit(1);
 }
 const { vccApiKey, vin } = platform;

@@ -56,7 +56,7 @@ export class LeftOpenAccessory {
   ) {
     const { Service, Characteristic } = platform;
 
-    setAccessoryInfo(platform, accessory, 'XC90 — Left Open');
+    setAccessoryInfo(platform, accessory, 'Volvo — Left Open');
 
     this.service = accessory.getService(Service.ContactSensor)
       || accessory.addService(Service.ContactSensor, BASE_NAME, 'left-open');

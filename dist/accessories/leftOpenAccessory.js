@@ -50,7 +50,7 @@ class LeftOpenAccessory {
         this.opts = opts;
         this.isOpen = false;
         const { Service, Characteristic } = platform;
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Left Open');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Left Open');
         this.service = accessory.getService(Service.ContactSensor)
             || accessory.addService(Service.ContactSensor, BASE_NAME, 'left-open');
         this.service.addOptionalCharacteristic(Characteristic.ConfiguredName);

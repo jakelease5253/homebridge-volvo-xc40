@@ -1,17 +1,17 @@
-# homebridge-volvo-xc90
+# homebridge-volvo-xc40
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A [Homebridge](https://homebridge.io) plugin that integrates your **Volvo XC90 2016** (Sensus) with Apple HomeKit via the official [Volvo Connected Vehicle API v2](https://developer.volvocars.com/apis/connected-vehicle/v2/overview/).
+A [Homebridge](https://homebridge.io) plugin that integrates your **Volvo** with Apple HomeKit via the official [Volvo Connected Vehicle API v2](https://developer.volvocars.com/apis/connected-vehicle/v2/overview/). Works with any Volvo that connects to the Volvo API.
 
 > **This is a modified fork** of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzelerate/homebridge-volvo-xc90) for petrol-only (non-hybrid) variants: all EV/charging features have been removed, and an **imperial units** option displays range in miles instead of kilometres.
 
 Control and monitor your car directly from the Apple Home app and Siri — lock/unlock, climate pre-conditioning, honk and flash, door and window sensors, fuel level, range to empty, diagnostics, and more.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/home-view.png" alt="Volvo room in the Apple Home app showing lock, climate, remote start, honk and flash controls" width="320">
+  <img src="https://raw.githubusercontent.com/jakelease5253/homebridge-volvo-xc40/main/docs/images/home-view.png" alt="Volvo room in the Apple Home app showing lock, climate, remote start, honk and flash controls" width="320">
   &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/ui-settings.png" alt="Homebridge plugin settings UI showing OAuth status, Vehicle fields, and feature bento grid" width="200">
+  <img src="https://raw.githubusercontent.com/jakelease5253/homebridge-volvo-xc40/main/docs/images/ui-settings.png" alt="Homebridge plugin settings UI showing OAuth status, Vehicle fields, and feature bento grid" width="200">
 </p>
 
 ---
@@ -57,7 +57,7 @@ Control and monitor your car directly from the Apple Home app and Siri — lock/
 All accessories update on a configurable poll interval (default: 30 minutes) and reflect the latest state from the Volvo backend.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/sensors.png" alt="Door, window, tyre, charger, service due, and left open contact sensors in the Home app" width="320">
+  <img src="https://raw.githubusercontent.com/jakelease5253/homebridge-volvo-xc40/main/docs/images/sensors.png" alt="Door, window, tyre, charger, service due, and left open contact sensors in the Home app" width="320">
 </p>
 
 ---
@@ -66,30 +66,24 @@ All accessories update on a configurable poll interval (default: 30 minutes) and
 
 - Homebridge ≥ 1.6.0 or ≥ 2.0.0
 - Node.js ≥ 18
-- A **2016 Volvo XC90** (Sensus infotainment) with an active Volvo On Call subscription
+- A **Volvo** with connected services (Volvo On Call / Volvo Cars app) supported by the Connected Vehicle API
 - The **Volvo Cars app** working on your phone (confirms your car has a live cellular connection)
 - A free developer account at [developer.volvocars.com](https://developer.volvocars.com) for a VCC API Key
 
-> **Note:** The 2016 XC90 uses a built-in cellular modem. If the Volvo Cars app can no longer control your car remotely, the modem may need a 4G upgrade from a Volvo dealer before this plugin will work.
+> **Note:** Older Sensus-era cars (e.g. the 2016 XC90) use a built-in cellular modem. If the Volvo Cars app can no longer control your car remotely, the modem may need a 4G upgrade from a Volvo dealer before this plugin will work.
 
 ---
 
 ## Installation
 
-### Via Homebridge UI (recommended)
-
-1. Open the Homebridge UI
-2. Go to the **Plugins** tab
-3. Search for `homebridge-volvo-xc90`
-4. Click **Install**
-5. Restart Homebridge when prompted
-
-### Via terminal
+This fork is installed from GitHub (it is not published to npm). On the machine running Homebridge:
 
 ```bash
-sudo npm install -g homebridge-volvo-xc90
+sudo npm install -g github:jakelease5253/homebridge-volvo-xc40
 sudo systemctl restart homebridge
 ```
+
+To update later, re-run the same install command.
 
 ---
 
@@ -106,11 +100,11 @@ The entire OAuth flow is handled inside the Homebridge settings UI — no termin
 1. Sign in to the Volvo Developer Portal and go to **Your API Applications → Create application**
 2. Name it (e.g. `homebridge`), select all the `conve:` scopes (include `conve:engine_start_stop` for Remote Start), and add a redirect URI — your GitHub profile URL works fine: `https://github.com/<your-username>`
 3. **Publish** the app to receive your `client_id` and `client_secret`
-4. Open **Homebridge UI → Plugins → Volvo XC90 → Settings**
+4. Open **Homebridge UI → Plugins → Volvo XC40 → Settings**
 5. Click **Set up OAuth →** in the Authentication card
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/ui-oauth-setup.png" alt="OAuth Setup wizard — enter Client ID, Client Secret, and Redirect URI then click Generate Auth URL" width="480">
+  <img src="https://raw.githubusercontent.com/jakelease5253/homebridge-volvo-xc40/main/docs/images/ui-oauth-setup.png" alt="OAuth Setup wizard — enter Client ID, Client Secret, and Redirect URI then click Generate Auth URL" width="480">
 </p>
 
 6. Enter your **Client ID**, **Client Secret**, and **Redirect URI**, then click **Generate Auth URL →**
@@ -119,14 +113,14 @@ The entire OAuth flow is handled inside the Homebridge settings UI — no termin
 9. Click **Save** in the Homebridge settings footer, then restart the plugin
 10. Check the log for:
    ```
-   [Volvo XC90] Authentication successful (OAuth)
+   [Volvo] Authentication successful (OAuth)
    ```
 
 > **Already have a refresh token?** If you obtained one via the terminal tool (see below), click **"Already have a refresh token? Paste it directly →"** at the bottom of Step 1 instead of going through the browser flow. Fill in Client ID and Client Secret, paste the token, and click **✓ Save Token** — no browser redirect needed.
 
 > **Terminal fallback:** If you prefer the command-line, run the built-in OAuth setup tool:
 > ```bash
-> cd /var/lib/homebridge/node_modules/homebridge-volvo-xc90 && npm run oauth
+> cd /var/lib/homebridge/node_modules/homebridge-volvo-xc40 && npm run oauth
 > ```
 > Then paste the printed `refreshToken` directly into the wizard using the **"Paste it directly →"** shortcut above, or enter `clientId`, `clientSecret`, and `refreshToken` manually into the plugin settings and save.
 
@@ -136,20 +130,20 @@ The entire OAuth flow is handled inside the Homebridge settings UI — no termin
 
 The OTP flow uses Volvo's mobile-app credential and does not support Remote Start. It continues to work but migration to OAuth is recommended.
 
-1. Go to **Plugins → homebridge-volvo-xc90 → Settings**
+1. Go to **Plugins → homebridge-volvo-xc40 → Settings**
 2. Under **Always Required**, enter your **VCC API Key** and **VIN**
 3. Under **Authentication (OTP)**, enter your **Volvo ID email** and **password**
 4. Save and restart Homebridge
 5. Check the log — you will see:
    ```
-   [Volvo XC90] No stored session. Sending OTP to your email...
+   [Volvo] No stored session. Sending OTP to your email...
    ```
 6. Check your Volvo ID email for a 6-digit code
 7. Go back to plugin settings, paste the code into the **One-Time Password (OTP)** field
 8. Save and restart Homebridge
 9. Check the log for:
    ```
-   [Volvo XC90] Authentication successful (OTP)
+   [Volvo] Authentication successful (OTP)
    ```
 10. Return to plugin settings and **remove your email, password, and OTP** — only VCC API Key and VIN are needed going forward
 
@@ -159,7 +153,7 @@ The OTP flow uses Volvo's mobile-app credential and does not support Remote Star
 
 If the token chain expires (Volvo invalidates your session):
 
-1. Open **Homebridge UI → Plugins → Volvo XC90 → Settings**
+1. Open **Homebridge UI → Plugins → Volvo XC40 → Settings**
 2. Click **Re-configure OAuth** in the Authentication card and run through the wizard again
 3. Click **Save** and restart the plugin
 
@@ -169,21 +163,21 @@ The token is rotated and persisted automatically on every API call — expiry is
 
 **Do not delete any files manually.** Use the built-in **Force re-authentication** toggle instead:
 
-1. Go to **Plugins → homebridge-volvo-xc90 → Settings → Authentication (OTP)**
+1. Go to **Plugins → homebridge-volvo-xc40 → Settings → Authentication (OTP)**
 2. Enter your **Volvo ID email** and **password**
 3. Enable **Force re-authentication**
 4. Save and restart Homebridge
 5. Check the log — you will see:
    ```
-   [Volvo XC90] Force re-auth enabled — clearing stored tokens.
-   [Volvo XC90] No stored session. Sending OTP to your email...
+   [Volvo] Force re-auth enabled — clearing stored tokens.
+   [Volvo] No stored session. Sending OTP to your email...
    ```
 6. Check your Volvo ID email for a 6-digit code
 7. Paste the code into the **One-Time Password (OTP)** field
 8. Save and restart Homebridge
 9. Check the log for:
    ```
-   [Volvo XC90] Authentication successful (OTP)
+   [Volvo] Authentication successful (OTP)
    ```
 10. Return to settings and **disable Force re-authentication**, then **remove email, password, and OTP**
 11. Save and restart one final time
@@ -250,7 +244,7 @@ The token is rotated and persisted automatically on every API call — expiry is
 
 | Field | Default | Description |
 |---|---|---|
-| **Fuel tank capacity (litres)** | 70 | Used to calculate fuel %. Standard XC90 2016 tank is 70 L. |
+| **Fuel tank capacity (litres)** | 70 | Used to calculate fuel %. Set to match your car — e.g. 70 L for an XC90, 54 L for an XC40. |
 | **Engine start duration (minutes)** | 15 | How long the engine runs when started remotely (max 15 min, enforced by Volvo). |
 | **Service interval (months)** | 12 | Used to calculate Service Due % in the Diagnostics tile. Default is 12 (annual). |
 | **Service interval (km)** | 30000 | Used alongside the months interval — whichever gives the lower % is shown. Common Volvo intervals: 20,000 / 25,000 / 30,000 km. |
@@ -267,8 +261,8 @@ The token is rotated and persisted automatically on every API call — expiry is
 {
   "platforms": [
     {
-      "platform": "VolvoXC90",
-      "name": "Volvo XC90",
+      "platform": "VolvoXC40",
+      "name": "Volvo",
       "vccApiKey": "your-vcc-api-key",
       "vin": "YV1XXXXXXXXX00000",
       "clientId": "your-client-id",
@@ -315,7 +309,7 @@ A **Lock Mechanism** tile. Tap to lock or unlock. State is polled from the API a
 A single tile containing up to six momentary or toggle switches, all visible in the detail view:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/controls.png" alt="Climate, Remote Start, Flash, Honk, Honk and Flash, and Refresh switches" width="420">
+  <img src="https://raw.githubusercontent.com/jakelease5253/homebridge-volvo-xc40/main/docs/images/controls.png" alt="Climate, Remote Start, Flash, Honk, Honk and Flash, and Refresh switches" width="420">
 </p>
 
 
@@ -385,7 +379,7 @@ The **"All Systems OK"** summary tile shows **Open** only when an actual fault i
 Fluid sensors use **Leak Sensor** (water-drop icon). Non-fluid faults use **Contact Sensor**.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/diagnostics.png" alt="Brake Fluid, Coolant Level, Oil Level, and Washer Fluid leak sensors" width="420">
+  <img src="https://raw.githubusercontent.com/jakelease5253/homebridge-volvo-xc40/main/docs/images/diagnostics.png" alt="Brake Fluid, Coolant Level, Oil Level, and Washer Fluid leak sensors" width="420">
 </p>
 
 
@@ -405,7 +399,7 @@ Enable notifications independently: **All Systems OK** for genuine faults, **Ser
 
 The Homebridge log prints the service interval on every poll:
 ```
-[Volvo XC90] Diagnostics: All OK | Service in 1 month(s) / 21128 km (8% remaining)
+[Volvo] Diagnostics: All OK | Service in 1 month(s) / 21128 km (8% remaining)
 ```
 
 ---
@@ -426,7 +420,7 @@ An **Occupancy Sensor** tile that shows **Occupied** when the car is within your
 - The Homebridge log prints coordinates, heading, and distance on every poll:
 
 ```
-[Volvo XC90] Car is now AWAY (1243m from home)
+[Volvo] Car is now AWAY (1243m from home)
 [DEBUG] Location: 52.XXXXXX, 4.XXXXXX | heading 270° | 1243m from home | AWAY (radius 200m)
 ```
 
@@ -552,7 +546,7 @@ With Diagnostics off, the safe minimum interval drops from ~120s to roughly **65
 ## Troubleshooting
 
 **Plugin doesn't appear in the Home app after install**
-Open the Homebridge UI → **Child Bridges** tab → find Volvo XC90 → **Reset HomeKit Pairing**. A QR code will appear — scan it in the Home app.
+Open the Homebridge UI → **Child Bridges** tab → find the Volvo child bridge → **Reset HomeKit Pairing**. A QR code will appear — scan it in the Home app.
 
 **OTP email never arrives**
 - Check your Volvo ID spam folder
@@ -591,11 +585,11 @@ Window state is reported by the car's sensors — if the car has been stationary
 
 ## Known limitations & roadmap
 
-Every plugin makes trade-offs. These are the ones we made on purpose — what the plugin deliberately *doesn't* do yet, why, and what it would take to change that. If a limitation below matters to you, the fastest way to move it up the list is to 👍 the matching [GitHub issue](https://github.com/Codzelerate/homebridge-volvo-xc90/issues) — these decisions are demand-driven.
+Every plugin makes trade-offs. These are the ones we made on purpose — what the plugin deliberately *doesn't* do yet, why, and what it would take to change that. If a limitation below matters to you, the fastest way to move it up the list is to 👍 the matching [GitHub issue](https://github.com/jakelease5253/homebridge-volvo-xc40/issues) — these decisions are demand-driven.
 
 ### Data freshness — bounded by the car, not the plugin
 
-Your XC90's modem only phones home to Volvo when the car is awake. Park it and the modem eventually goes dormant, and Volvo's servers keep serving the *last state they were told* — sometimes hours old. The plugin always fetches the freshest data Volvo has, but it cannot be fresher than what the car last reported. This is why a sensor can occasionally lag reality (the charger you just unplugged, the door you just closed) until the car next wakes up. There's no plugin-side fix; it's a property of how the vehicle reports. The manual **Refresh** switch pulls the latest Volvo *has*, but cannot wake a sleeping car.
+Your car's modem only phones home to Volvo when the car is awake. Park it and the modem eventually goes dormant, and Volvo's servers keep serving the *last state they were told* — sometimes hours old. The plugin always fetches the freshest data Volvo has, but it cannot be fresher than what the car last reported. This is why a sensor can occasionally lag reality (the charger you just unplugged, the door you just closed) until the car next wakes up. There's no plugin-side fix; it's a property of how the vehicle reports. The manual **Refresh** switch pulls the latest Volvo *has*, but cannot wake a sleeping car.
 
 ### Everything is poll-based, not push
 
@@ -634,7 +628,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 ## Privacy & security
 
 - **All communication with Volvo uses HTTPS.**
-- **Your credentials and tokens are stored locally on your Homebridge server** in a plain-text file (`homebridge-volvo-xc90.json`) in the Homebridge storage directory. **They are not encrypted.** Because this file grants access to your vehicle, secure your Homebridge host and restrict access to it accordingly.
+- **Your credentials and tokens are stored locally on your Homebridge server** in a plain-text file (`homebridge-volvo-xc40.json`) in the Homebridge storage directory. **They are not encrypted.** Because this file grants access to your vehicle, secure your Homebridge host and restrict access to it accordingly.
 - **No data is sent to any third party.** The plugin communicates only with Volvo's official API endpoints and your local Apple HomeKit. Your VCC API Key, Volvo ID credentials, and OAuth tokens are used solely to authenticate with Volvo's API.
 - The links to codzelerate.com in this README are documentation links only and transmit no vehicle or account data.
 
@@ -648,7 +642,7 @@ This plugin currently authenticates against Volvo's **European (EU) Volvo ID** e
 
 **This is an unofficial, community-built plugin.** It is **not affiliated with, endorsed by, sponsored by, or supported by Volvo Car Corporation** in any way.
 
-"Volvo", "XC90", "Sensus", "Volvo On Call", and "Volvo ID" are trademarks of Volvo Car Corporation. They are used in this project **for identification and compatibility purposes only**, to describe what the plugin works with. No ownership of or affiliation with these marks is claimed or implied.
+"Volvo", "XC40", "XC90", "Sensus", "Volvo On Call", and "Volvo ID" are trademarks of Volvo Car Corporation. They are used in this project **for identification and compatibility purposes only**, to describe what the plugin works with. No ownership of or affiliation with these marks is claimed or implied.
 
 This software is provided **"as is", without warranty of any kind**, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and non-infringement (see the [LICENSE](LICENSE)).
 
@@ -677,7 +671,7 @@ For larger changes, please open an issue first to discuss the approach.
 
 This plugin is developed and maintained by [**Codzelerate**](https://www.codzelerate.com?utm_source=github&utm_medium=plugin&utm_campaign=homebridge-volvo-xc90) — a software development studio focused on smart home automation, IoT integrations, and Apple platform development.
 
-For questions, bug reports, or feature requests, please [open an issue](https://github.com/Codzelerate/homebridge-volvo-xc90/issues) on GitHub.
+For questions, bug reports, or feature requests about this fork, please [open an issue](https://github.com/jakelease5253/homebridge-volvo-xc40/issues) on GitHub.
 
 ---
 

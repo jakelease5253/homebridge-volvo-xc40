@@ -14,7 +14,7 @@ export class LockAccessory {
   ) {
     const { Service, Characteristic } = platform;
 
-    setAccessoryInfo(platform, accessory, 'XC90 — Lock');
+    setAccessoryInfo(platform, accessory, 'Volvo — Lock');
 
     this.service = accessory.getService(Service.LockMechanism)
       || accessory.addService(Service.LockMechanism);

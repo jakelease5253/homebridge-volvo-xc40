@@ -11,7 +11,7 @@ class TankRangeAccessory {
         const { Service, Characteristic } = platform;
         const unit = platform.distanceUnit;
         // Tank Range → LightSensor (lux, 0–100,000 fits tank range)
-        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'XC90 — Tank Range');
+        (0, accessoryInfo_1.setAccessoryInfo)(platform, accessory, 'Volvo — Tank Range');
         this.service = accessory.getService(Service.LightSensor)
             || accessory.addService(Service.LightSensor, `Tank Range ${unit}`, 'tank');
         this.service.addOptionalCharacteristic(Characteristic.ConfiguredName);

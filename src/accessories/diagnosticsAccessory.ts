@@ -48,7 +48,7 @@ export class DiagnosticsAccessory {
     this.serviceIntervalKm     = platform.config.serviceIntervalKm     ?? 30000;
     this.serviceAlertThreshold = platform.config.serviceAlertThreshold ?? 20;
 
-    setAccessoryInfo(platform, accessory, 'XC90 — Diagnostics');
+    setAccessoryInfo(platform, accessory, 'Volvo — Diagnostics');
 
     // Summary — faults only, NOT service due
     const summary = accessory.services.find(s => s.subtype === 'summary' && s.UUID === Service.ContactSensor.UUID)

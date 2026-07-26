@@ -8,7 +8,6 @@ const TOKEN_URL = 'https://volvoid.eu.volvocars.com/as/token.oauth2';
 
 const OAUTH_SCOPES = [
   'openid',
-  'conve:battery_charge_level',
   'conve:brake_status',
   'conve:climatization_start_stop',
   'conve:command_accessibility',
@@ -30,8 +29,6 @@ const OAUTH_SCOPES = [
   'conve:vehicle_relation',
   'conve:warnings',
   'conve:windows_status',
-  'energy:capability:read',
-  'energy:state:read',
   'location:read',
 ].join(' ');
 

@@ -5,19 +5,10 @@ export declare class EnergyAccessory {
     private readonly accessory;
     private readonly opts;
     private fuelService;
-    private evService;
-    private evChargeService;
-    private chargerConnectedService;
     private tankRangeService;
-    private evRangeService;
     private fuelLevel;
-    private chargeLevel;
-    private chargerPluggedIn;
-    private readonly showChargingEta;
     private tankRange;
-    private evRange;
     private readonly tankCapacity;
-    private readonly evLowThreshold;
     constructor(platform: VolvoPlatform, accessory: PlatformAccessory, opts: {
         pollInterval: number;
         engineDuration: number;

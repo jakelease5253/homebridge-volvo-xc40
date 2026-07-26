@@ -16,7 +16,7 @@ import { ControlsAccessory } from './accessories/controlsAccessory';
 import { DoorsAccessory } from './accessories/doorsAccessory';
 import { WindowsAccessory } from './accessories/windowsAccessory';
 import { EnergyAccessory } from './accessories/energyAccessory';
-import { EVRangeAccessory, TankRangeAccessory } from './accessories/rangeAccessory';
+import { TankRangeAccessory } from './accessories/rangeAccessory';
 import { DiagnosticsAccessory } from './accessories/diagnosticsAccessory';
 import { LocationAccessory } from './accessories/locationAccessory';
 import { LeftOpenAccessory } from './accessories/leftOpenAccessory';
@@ -38,7 +38,6 @@ export interface VolvoConfig extends PlatformConfig {
   showEngine?: boolean;
   showDoors?: boolean;
   showFuel?: boolean;
-  showCharging?: boolean;
   showHonk?: boolean;
   showFlash?: boolean;
   showHonkFlash?: boolean;
@@ -52,12 +51,11 @@ export interface VolvoConfig extends PlatformConfig {
   homeRadiusMeters?: number;
   showRefresh?: boolean;
   showLeftOpen?: boolean;
-  showChargingEta?: boolean;
   serviceIntervalMonths?: number;
   serviceIntervalKm?: number;
+  imperialUnits?: boolean;
   serviceAlertThreshold?: number;
   tankCapacityLiters?: number;
-  evLowChargeThreshold?: number;
   forceReauth?: boolean;
   clientId?: string;
   clientSecret?: string;
@@ -180,7 +178,7 @@ export class VolvoPlatform implements DynamicPlatformPlugin {
     return this.getCached('windows', () => this.api.getWindows());
   }
 
-  getCachedStatistics(): Promise<{ distanceToEmptyTank?: number; distanceToEmptyBattery?: number }> {
+  getCachedStatistics(): Promise<{ distanceToEmptyTank?: number }> {
     return this.getCached('statistics', () => this.api.getStatistics());
   }
 
@@ -222,6 +220,18 @@ export class VolvoPlatform implements DynamicPlatformPlugin {
   }
 
   supportsEngine(): boolean { return this.provider.supportsEngine(); }
+
+  // ── Units ─────────────────────────────────────────────────────────────────
+  // The Volvo API always reports distances in km; when imperialUnits is set,
+  // values are converted to miles at display time only.
+
+  get distanceUnit(): 'mi' | 'km' {
+    return this.config.imperialUnits === true ? 'mi' : 'km';
+  }
+
+  toDisplayDistance(km: number): number {
+    return this.config.imperialUnits === true ? Math.round(km * 0.621371) : km;
+  }
 
   dbg(msg: string): void {
     if (this.config.debug) {
@@ -518,8 +528,9 @@ export class VolvoPlatform implements DynamicPlatformPlugin {
     const engineDuration = this.config.engineStartDuration ?? 15;
     const vin = this.config.vin;
 
-    // Migrate: unregister legacy single-purpose accessories that were merged into combined tiles
-    for (const legacyId of [`${vin}-engine`, `${vin}-charging`, `${vin}-service-due`]) {
+    // Migrate: unregister legacy single-purpose accessories that were merged into combined
+    // tiles, plus the EV Range tile — EV features are not supported by this fork
+    for (const legacyId of [`${vin}-engine`, `${vin}-charging`, `${vin}-service-due`, `${vin}-range-ev`]) {
       const legacyUuid = this.hbApi.hap.uuid.generate(legacyId);
       const legacy = this.accessories.find(a => a.UUID === legacyUuid);
       if (legacy) {
@@ -561,22 +572,16 @@ export class VolvoPlatform implements DynamicPlatformPlugin {
         show: this.config.showDiagnostics !== false,
       },
       {
-        id: `${vin}-range-ev`,
-        name: 'EV Range km',
-        Class: EVRangeAccessory,
-        show: this.config.showRange !== false && this.config.showCharging !== false && this.config.rangeStandalone !== false,
-      },
-      {
         id: `${vin}-range-tank`,
-        name: 'Tank Range km',
+        name: `Tank Range ${this.distanceUnit}`,
         Class: TankRangeAccessory,
         show: this.config.showRange !== false && this.config.showFuel !== false && this.config.rangeStandalone !== false,
       },
       {
         id: `${vin}-fuel`,
-        name: 'Volvo Energy',
+        name: 'Volvo Fuel',
         Class: EnergyAccessory,
-        show: this.config.showFuel !== false || this.config.showCharging !== false,
+        show: this.config.showFuel !== false,
       },
       {
         id: `${vin}-location`,

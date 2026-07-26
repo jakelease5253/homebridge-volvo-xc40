@@ -67,14 +67,6 @@
         "type": "string",
         "description": "The redirect URI used during OAuth setup (e.g. https://github.com/your-username). Saved automatically by the wizard — no need to edit manually."
       },
-      "evLowChargeThreshold": {
-        "title": "EV low charge alert threshold (%)",
-        "type": "integer",
-        "default": 20,
-        "minimum": 1,
-        "maximum": 80,
-        "description": "HomeKit sends a low-battery notification when EV charge drops below this percentage. Default is 20%."
-      },
       "tankCapacityLiters": {
         "title": "Fuel tank capacity (litres)",
         "type": "integer",
@@ -150,13 +142,7 @@
         "title": "Show Fuel Level",
         "type": "boolean",
         "default": true,
-        "description": "Petrol tank percentage and estimated range (km to empty) inside the Energy tile."
-      },
-      "showCharging": {
-        "title": "Show EV Battery",
-        "type": "boolean",
-        "default": true,
-        "description": "EV battery charge level, charging state, and low-charge alert. Only meaningful on the T8 PHEV — disable on petrol-only variants."
+        "description": "Petrol tank percentage and estimated range to empty inside the Fuel tile."
       },
       "showWindows": {
         "title": "Show Windows",
@@ -164,23 +150,23 @@
         "default": true,
         "description": "Contact sensor tile showing open/closed state for all windows (front left, front right, rear left, rear right) and the sunroof. Summary tile shows Open if any window is ajar."
       },
-      "showChargingEta": {
-        "title": "Show Charging ETA",
-        "type": "boolean",
-        "default": false,
-        "description": "Adds a 'Charging ETA' sensor inside the Energy tile showing minutes to full charge when actively charging. Off by default."
-      },
       "showRange": {
         "title": "Show Range",
         "type": "boolean",
         "default": true,
-        "description": "Show km-to-empty for EV battery and fuel tank. Display style is controlled by the Range view option below."
+        "description": "Show distance-to-empty for the fuel tank. Display style is controlled by the Range view option below."
+      },
+      "imperialUnits": {
+        "title": "Use imperial units (miles)",
+        "type": "boolean",
+        "default": false,
+        "description": "Display tank range in miles instead of kilometres. The Volvo API reports km — values are converted for display. Note: the Service interval setting stays in km."
       },
       "rangeStandalone": {
         "title": "Range view",
         "type": "boolean",
         "default": true,
-        "description": "On (default): EV Range and Tank Range appear as their own standalone tiles in the room view. Off: range values are shown as sub-sensors inside the Energy tile detail view."
+        "description": "On (default): Tank Range appears as its own standalone tile in the room view. Off: range is shown as a sub-sensor inside the Fuel tile detail view."
       },
       "showLocation": {
         "title": "Show Car at Home sensor",
@@ -299,11 +285,11 @@
     },
     {
       "type": "fieldset",
-      "title": "Energy",
-      "description": "Fuel level, EV battery, and range sensors.",
+      "title": "Fuel",
+      "description": "Fuel level and range sensors.",
       "expandable": true,
       "expanded": false,
-      "items": ["showFuel", "showCharging", "showChargingEta", "showRange", "rangeStandalone"]
+      "items": ["showFuel", "showRange", "rangeStandalone", "imperialUnits"]
     },
     {
       "type": "fieldset",
@@ -327,7 +313,7 @@
       "description": "Thresholds that trigger HomeKit notifications.",
       "expandable": true,
       "expanded": false,
-      "items": ["evLowChargeThreshold", "serviceAlertThreshold"]
+      "items": ["serviceAlertThreshold"]
     },
     {
       "type": "fieldset",

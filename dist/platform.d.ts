@@ -14,7 +14,6 @@ export interface VolvoConfig extends PlatformConfig {
     showEngine?: boolean;
     showDoors?: boolean;
     showFuel?: boolean;
-    showCharging?: boolean;
     showHonk?: boolean;
     showFlash?: boolean;
     showHonkFlash?: boolean;
@@ -28,12 +27,11 @@ export interface VolvoConfig extends PlatformConfig {
     homeRadiusMeters?: number;
     showRefresh?: boolean;
     showLeftOpen?: boolean;
-    showChargingEta?: boolean;
     serviceIntervalMonths?: number;
     serviceIntervalKm?: number;
+    imperialUnits?: boolean;
     serviceAlertThreshold?: number;
     tankCapacityLiters?: number;
-    evLowChargeThreshold?: number;
     forceReauth?: boolean;
     clientId?: string;
     clientSecret?: string;
@@ -65,14 +63,32 @@ export declare class VolvoPlatform implements DynamicPlatformPlugin {
     getCachedWindows(): Promise<Record<string, string>>;
     getCachedStatistics(): Promise<{
         distanceToEmptyTank?: number;
-        distanceToEmptyBattery?: number;
     }>;
     constructor(log: Logger, config: PlatformConfig, hbApi: API);
     supportsEngine(): boolean;
+    get distanceUnit(): 'mi' | 'km';
+    toDisplayDistance(km: number): number;
     dbg(msg: string): void;
     private loadState;
     private saveState;
     private authenticate;
+    /**
+     * Warn when the OAuth grant is approaching Volvo's 6-month hard expiry.
+     * Volvo docs: "The maximum lifetime of the grant is 6 months, if refreshed continuously.
+     * After that, the user has to re-authenticate."
+     *
+     * We warn from 2 weeks out so the user has time to act before the plugin stops working.
+     */
+    private checkGrantExpiry;
+    /**
+     * Emit a clear, actionable error when an OAuth refresh fails — distinguishing between
+     * a stale token (7-day inactivity) and the 6-month hard expiry.
+     *
+     * Volvo docs:
+     *   "The refresh_token must be used within 7 days or else it will be invalidated."
+     *   "The maximum lifetime of the grant is 6 months, if refreshed continuously."
+     */
+    private logOAuthExpiredError;
     private logSupportedCommands;
     configureAccessory(accessory: PlatformAccessory): void;
     private discoverDevices;

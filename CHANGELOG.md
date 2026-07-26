@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-07-26 (fork)
+
+Personal fork of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzelerate/homebridge-volvo-xc90) for petrol-only variants.
+
+### Added
+- `imperialUnits` config option — displays tank range in miles instead of kilometres (the Volvo API reports km; values are converted for display). Toggle available in the custom settings UI under Fuel.
+
+### Removed
+- All EV/charging features (EV Battery, EV Charge, Charger Connected, Charging ETA, EV Range) — this fork targets non-hybrid variants. Cached EV accessories and sub-services are cleaned up automatically on first launch.
+- `showCharging`, `showChargingEta`, and `evLowChargeThreshold` config options.
+- Energy API OAuth scopes (`energy:*`, `conve:battery_charge_level`) from the auth flows.
+
+### Changed
+- The Energy tile is now the Fuel tile (fuel level + optional tank range sub-sensor).
+
 ## [1.3.11] - 2026-06-08
 
 ### Fixed

@@ -66,12 +66,6 @@ const AUTH_SCOPES = [
     'conve:vehicle_relation',
     'conve:warnings',
     'conve:windows_status',
-    'energy:battery_charge_level',
-    'energy:charging_connection_status',
-    'energy:charging_system_status',
-    'energy:electric_range',
-    'energy:estimated_charging_time',
-    'energy:recharge_status',
 ].join(' ');
 // ── OtpAuthProvider — the existing PingFederate OTP flow ─────────────────────
 class OtpAuthProvider {
@@ -318,9 +312,12 @@ class VolvoApiClient {
                     .then(tokens => {
                     const newExpirySecs = Math.round((tokens.expiresAt - Date.now()) / 1000);
                     this.debug(`Token refresh succeeded — new token valid for ${newExpirySecs}s, newRefreshToken=${!!tokens.refresh_token}`);
-                    this.tokens = tokens;
-                    this.onTokensRefreshed?.(tokens);
-                    return tokens;
+                    // Preserve grant start time through every rotation — Volvo's 6-month hard expiry
+                    // is measured from when the grant was first issued, not from the last rotation.
+                    const tokensWithGrant = { ...tokens, grantedAt: current.grantedAt ?? tokens.grantedAt };
+                    this.tokens = tokensWithGrant;
+                    this.onTokensRefreshed?.(tokensWithGrant);
+                    return tokensWithGrant;
                 })
                     .catch(err => {
                     this.debug(`Token refresh failed: ${err.message}`);
@@ -393,7 +390,6 @@ class VolvoApiClient {
         const d = resp.data.data;
         return {
             distanceToEmptyTank: d.distanceToEmptyTank?.value,
-            distanceToEmptyBattery: d.distanceToEmptyBattery?.value,
         };
     }
     async getDoorsAndLocks() {
@@ -473,28 +469,6 @@ class VolvoApiClient {
         this.debug('Sending honk-flash');
         const token = await this.ensureValidToken();
         await this.http.post(`/connected-vehicle/v2/vehicles/${this.vin}/commands/honk-flash`, {}, { headers: this.authHeaders(token) });
-    }
-    async getRechargeStatus() {
-        this.debug('Polling recharge status');
-        const token = await this.ensureValidToken();
-        // Energy API v2 — separate base path from Connected Vehicle API
-        const resp = await this.http.get(`/energy/v2/vehicles/${this.vin}/state`, { headers: this.authHeaders(token) });
-        const d = resp.data;
-        const result = {
-            chargeLevel: d.batteryChargeLevel?.status === 'OK' ? d.batteryChargeLevel.value : undefined,
-            targetChargeLevel: d.targetBatteryChargeLevel?.status === 'OK' ? d.targetBatteryChargeLevel.value : undefined,
-            electricRange: d.electricRange?.status === 'OK' ? d.electricRange.value : undefined,
-            estimatedChargingTime: d.estimatedChargingTimeToTargetBatteryChargeLevel?.status === 'OK' ? d.estimatedChargingTimeToTargetBatteryChargeLevel.value : undefined,
-            connectionStatus: d.chargerConnectionStatus?.status === 'OK' ? d.chargerConnectionStatus.value : undefined,
-            systemStatus: d.chargingStatus?.status === 'OK' ? d.chargingStatus.value : undefined,
-            chargingType: d.chargingType?.status === 'OK' ? d.chargingType.value : undefined,
-            powerStatus: d.chargerPowerStatus?.status === 'OK' ? d.chargerPowerStatus.value : undefined,
-        };
-        this.debug(`Recharge: ${result.chargeLevel}% (target ${result.targetChargeLevel ?? '?'}%)` +
-            ` | ${result.connectionStatus} | ${result.systemStatus}` +
-            ` | type: ${result.chargingType ?? 'n/a'} | power: ${result.powerStatus ?? 'n/a'}` +
-            ` | ~${result.estimatedChargingTime}min | range ${result.electricRange}km`);
-        return result;
     }
     async getLocation() {
         this.debug('Polling location');

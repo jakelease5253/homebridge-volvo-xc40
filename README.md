@@ -1,13 +1,12 @@
 # homebridge-volvo-xc90
 
-[![npm version](https://img.shields.io/npm/v/homebridge-volvo-xc90)](https://www.npmjs.com/package/homebridge-volvo-xc90)
-[![npm downloads](https://img.shields.io/npm/dw/homebridge-volvo-xc90)](https://www.npmjs.com/package/homebridge-volvo-xc90)
-[![GitHub release](https://img.shields.io/github/v/release/Codzelerate/homebridge-volvo-xc90)](https://github.com/Codzelerate/homebridge-volvo-xc90/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A [Homebridge](https://homebridge.io) plugin that integrates your **Volvo XC90 2016** (Sensus) with Apple HomeKit via the official [Volvo Connected Vehicle API v2](https://developer.volvocars.com/apis/connected-vehicle/v2/overview/) and [Energy API v2](https://developer.volvocars.com/apis/energy/v2/overview/).
+A [Homebridge](https://homebridge.io) plugin that integrates your **Volvo XC90 2016** (Sensus) with Apple HomeKit via the official [Volvo Connected Vehicle API v2](https://developer.volvocars.com/apis/connected-vehicle/v2/overview/).
 
-Control and monitor your car directly from the Apple Home app and Siri — lock/unlock, climate pre-conditioning, honk and flash, door and window sensors, fuel level, EV battery, km-to-empty range, diagnostics, and more (T8 PHEV).
+> **This is a modified fork** of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzelerate/homebridge-volvo-xc90) for petrol-only (non-hybrid) variants: all EV/charging features have been removed, and an **imperial units** option displays range in miles instead of kilometres.
+
+Control and monitor your car directly from the Apple Home app and Siri — lock/unlock, climate pre-conditioning, honk and flash, door and window sensors, fuel level, range to empty, diagnostics, and more.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/home-view.png" alt="Volvo room in the Apple Home app showing lock, climate, remote start, honk and flash controls" width="320">
@@ -49,9 +48,8 @@ Control and monitor your car directly from the Apple Home app and Siri — lock/
 | **Volvo Controls** | Switch (up to 5) | Climate, Honk and Flash, Honk only, Flash only, Refresh — all in one tile |
 | **Volvo Doors** | Contact Sensors | Summary tile + individual sensors for all 6 openings |
 | **Volvo Windows** | Contact Sensors | Summary tile + individual sensors for all 4 windows and sunroof |
-| **Volvo Energy** | Battery + Humidity + Contact | EV battery with charging state, EV charge %, charging ETA (minutes to full), fuel level %, and charger unplugged alert |
-| **EV Range km** | Temperature Sensor | Kilometres remaining on EV battery — standalone tile or inside Energy tile |
-| **Tank Range km** | Light Sensor | Kilometres remaining on petrol tank — standalone tile or inside Energy tile |
+| **Volvo Fuel** | Humidity Sensor | Fuel level % — with Tank Range as an optional sub-sensor |
+| **Tank Range** | Light Sensor | Distance remaining on petrol tank (km or mi) — standalone tile or inside Fuel tile |
 | **Volvo Diagnostics** | Contact + Leak Sensors | Summary alert tile (**faults only** — oil, coolant, brake fluid, washer fluid, tyres) + Service Due as a separate independent sensor |
 | **Car at Home** | Occupancy Sensor | Occupied when car is within configured home radius, Not Occupied when away |
 | **Left Open** | Contact Sensor | Alerts when car is locked but a door, window, sunroof, hood, or tailgate is still open. Sensor name updates to describe exactly what was left open. |
@@ -230,11 +228,10 @@ The token is rotated and persisted automatically on every API call — expiry is
 | **Show Flash only** | Off | Separate momentary switch for lights only — enable if your VIN supports the `FLASH` command |
 | **Show Doors** | On | Contact sensor summary tile + 6 individual door/hood/tailgate sensors |
 | **Show Windows** | On | Contact sensor summary tile + 5 individual window and sunroof sensors |
-| **Show Fuel Level** | On | Petrol tank % inside the Energy tile |
-| **Show EV Battery** | On | EV charge level, charging state, charging ETA, and charger plug status inside the Energy tile (T8 PHEV only) |
-| **Show Charging ETA** | Off | Adds a Charging ETA sensor inside the Energy tile showing minutes to full charge when actively charging. Off by default. |
-| **Show Range** | On | Km-to-empty for EV battery and petrol tank. Display style controlled by the Range view option below |
-| **Range view** | On (standalone) | **On**: EV Range km and Tank Range km appear as their own standalone room tiles. **Off**: range values appear as sub-sensors inside the Energy tile detail view |
+| **Show Fuel Level** | On | Petrol tank % inside the Fuel tile |
+| **Show Range** | On | Distance-to-empty for the petrol tank. Display style controlled by the Range view option below |
+| **Range view** | On (standalone) | **On**: Tank Range appears as its own standalone room tile. **Off**: range appears as a sub-sensor inside the Fuel tile detail view |
+| **Use imperial units (miles)** | Off | Display tank range in miles instead of kilometres. The Volvo API reports km — values are converted for display. |
 | **Show Left Open sensor** | Off | Alerts when locked with something left open. Enable notifications for this sensor in the Home app. |
 | **Show Diagnostics** | On | Vehicle health panel (own config section). The most API-intensive feature — polls 4 endpoints per cycle. Turn off to roughly halve daily API usage. See [API usage](#api-usage). |
 
@@ -262,7 +259,6 @@ The token is rotated and persisted automatically on every API call — expiry is
 
 | Field | Default | Description |
 |---|---|---|
-| **EV low charge alert threshold (%)** | 20 | HomeKit sends a low-battery notification when EV charge drops below this level. |
 | **Service alert threshold (%)** | 20 | Service Due sensor flips to Open when service life drops below this %. Default 20% — roughly 2–3 months before a 12-month service. |
 
 ### Manual config.json
@@ -286,16 +282,15 @@ The token is rotated and persisted automatically on every API call — expiry is
       "showDoors": true,
       "showWindows": true,
       "showFuel": true,
-      "showCharging": true,
       "showRange": true,
       "rangeStandalone": true,
+      "imperialUnits": false,
       "showDiagnostics": true,
       "showLocation": false,
       "homeLatitude": 0.0,
       "homeLongitude": 0.0,
       "homeRadiusMeters": 200,
       "tankCapacityLiters": 70,
-      "evLowChargeThreshold": 20,
       "engineStartDuration": 15,
       "pollInterval": 1800,
       "showRefresh": false,
@@ -357,50 +352,28 @@ A **Contact Sensor** tile with an at-a-glance summary: shows **Open** if any win
 
 ---
 
-### Volvo Energy
-A single tile covering EV and fuel energy status. Tap the tile to see all sensors:
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Codzelerate/homebridge-volvo-xc90/main/docs/images/energy.png" alt="EV Charge 100% and Fuel Level 96% tiles" width="420">
-</p>
-
+### Volvo Fuel
+A single tile covering fuel status. Tap the tile to see all sensors:
 
 | Sensor | Type | What it shows |
 |---|---|---|
-| **EV Battery** | Battery | Charge % and charging state (Charging / Not Charging / Not Chargeable). Low-battery alert fires below the configured threshold (default 20%). |
-| **EV Charge** | Humidity | Current EV charge % at a glance — same value as EV Battery, humidity-style display for quick reading |
-| **Charging ETA** | Light Sensor | Minutes to full charge when actively charging · 0 when not charging or complete |
-| **Charger Unplugged** | Contact Sensor | Open (highlighted) = cable unplugged · Closed = plugged in |
 | **Fuel Level** | Humidity | Petrol tank % (calculated from litres ÷ tank capacity) |
-
-> **EV sensors are T8 PHEV only.** Disable **Show EV Battery** in plugin settings if your variant is petrol-only.
-
-#### EV charging states
-
-| State | Meaning |
-|---|---|
-| **Charging** | Cable connected and actively charging |
-| **Not Charging** | Cable connected but charging is paused or complete |
-| **Not Chargeable** | No cable connected |
-
-The **Charging ETA** sensor shows minutes to full while the state is **Charging** and resets to 0 otherwise. The value is displayed in lux — a HomeKit limitation, same as the range sensors. The tile name makes the meaning clear.
 
 ---
 
-### EV Range km and Tank Range km
+### Tank Range
 
-Km-to-empty for the EV battery and petrol tank. These use intentionally different HomeKit sensor types to prevent the Home app from grouping them into a single averaged tile:
+Distance-to-empty for the petrol tank, in km — or miles with **Use imperial units** enabled:
 
 | Tile | Type | Unit shown | Range |
 |---|---|---|---|
-| **EV Range km** | Temperature Sensor | °C | 0–100 km (fits typical EV range) |
-| **Tank Range km** | Light Sensor | lux | 0–100,000 km (fits any tank range) |
+| **Tank Range** | Light Sensor | lux | 0–100,000 (fits any tank range) |
 
-The unit labels (°C, lux) are a HomeKit limitation — no native "km" sensor type exists. The tile names make the meaning clear.
+The unit label (lux) is a HomeKit limitation — no native distance sensor type exists. The tile name makes the meaning clear.
 
 **Display mode** — controlled by **Range view** in plugin settings:
-- **Standalone** (default): each appears as its own tile in the room view
-- **Combined**: both appear as sub-sensors inside the Volvo Energy tile detail view
+- **Standalone** (default): appears as its own tile in the room view
+- **Combined**: appears as a sub-sensor inside the Volvo Fuel tile detail view
 
 ---
 
@@ -526,11 +499,6 @@ Example output:
 [DEBUG] → GET https://api.volvocars.com/connected-vehicle/v2/vehicles/YV1XX.../doors
 [DEBUG] ← 200 /connected-vehicle/v2/vehicles/YV1XX.../doors
 [DEBUG] Doors: locked=true, doors={"frontLeft":false,...}
-[DEBUG] → GET https://api.volvocars.com/energy/v2/vehicles/YV1XX.../state
-[DEBUG] ← 200 /energy/v2/vehicles/YV1XX.../state
-[DEBUG] EV poll: 100% | CONNECTED | DONE | AC | power: PROVIDING_POWER | ~0min to full | 28km range
-[DEBUG] Charger: plugged in (CONNECTED)
-[DEBUG] EV range: 28 km
 [DEBUG] Tank range: 550 km
 [DEBUG] Diagnostics: All OK | Service in 1 month(s) / 21151 km
 [DEBUG] Location: 52.XXXXXX, 4.XXXXXX | heading 0° | 12m from home | AT HOME (radius 200m)
@@ -595,10 +563,6 @@ Open the Homebridge UI → **Child Bridges** tab → find Volvo XC90 → **Reset
 - Your refresh token has likely expired — follow the [Re-authenticating](#re-authenticating) steps above
 - Confirm the Volvo Cars app can control your car — if the app is broken, the plugin cannot work either
 
-**EV sensors show "No Response" or always 0%**
-- These sensors require the T8 PHEV variant. If your car is petrol-only, disable **Show EV Battery** in plugin settings
-- If you are on a T8, re-authenticate to ensure your token includes the Energy API scopes
-
 **Honk and Flash / Honk / Flash does nothing**
 - Check the `Supported commands:` line in the Homebridge log on startup — your VIN must list `HONK_AND_FLASH`, `HONK`, or `FLASH` respectively
 - Ensure your Volvo On Call subscription is active
@@ -607,13 +571,10 @@ Open the Homebridge UI → **Child Bridges** tab → find Volvo XC90 → **Reset
 Confirm your Volvo On Call subscription is active. Lock and unlock commands require an active subscription.
 
 **Remote Start fails with "status code 403"**
-Remote Start only works under **OAuth authentication** with the `conve:engine_start_stop` scope. If you are using the legacy OTP flow, Volvo refuses the permission at the token level — switch to OAuth (see [Authentication](#authentication)) and ensure your Volvo Developer app has `conve:engine_start_stop` enabled. The switch is hidden by default; enable it under **Controls → Show Remote Start** once OAuth is configured. Note: the command also returns 422 (Precondition Failed) when the car is plugged in and charging — this is expected Volvo API behaviour.
+Remote Start only works under **OAuth authentication** with the `conve:engine_start_stop` scope. If you are using the legacy OTP flow, Volvo refuses the permission at the token level — switch to OAuth (see [Authentication](#authentication)) and ensure your Volvo Developer app has `conve:engine_start_stop` enabled. The switch is hidden by default; enable it under **Controls → Show Remote Start** once OAuth is configured.
 
 **Fuel level shows wrong percentage**
 The API returns litres only. If your tank capacity differs from the default (70 L), set **Fuel tank capacity** in plugin settings to match your variant.
-
-**EV Range shows values above 100°C**
-The Temperature Sensor type used for EV Range is capped at 100°C. If your EV range somehow exceeds 100 km, the tile will show 100. In practice the XC90 T8 EV range is well within this limit.
 
 **Diagnostics tile always shows Open**
 Enable debug and check the log for `Diagnostics poll failed` — this usually means a scope or connectivity issue. All required scopes are included in the plugin's OAuth request so a fresh re-authentication should resolve it.

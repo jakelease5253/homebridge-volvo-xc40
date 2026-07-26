@@ -133,11 +133,14 @@ class DiagnosticsAccessory {
                     ? Characteristic.ContactSensorState.CONTACT_NOT_DETECTED
                     : Characteristic.ContactSensorState.CONTACT_DETECTED);
             }
+            const distanceToServiceDisplay = diag.distanceToService !== undefined
+                ? `${this.platform.toDisplayDistance(diag.distanceToService)} ${this.platform.distanceUnit}`
+                : `? ${this.platform.distanceUnit}`;
             this.platform.dbg(`Service Due: ${serviceLifeLevel}% remaining` +
-                ` (${diag.timeToService ?? '?'} month(s) / ${diag.distanceToService ?? '?'} km)` +
+                ` (${diag.timeToService ?? '?'} month(s) / ${distanceToServiceDisplay})` +
                 ` | ${this.serviceDueOpen ? 'OPEN' : 'OK'}`);
             // Log on state change only (faults only — service due has its own sensor)
-            const serviceInfo = `Service in ${diag.timeToService ?? '?'} month(s) / ${diag.distanceToService ?? '?'} km (${serviceLifeLevel}% remaining)`;
+            const serviceInfo = `Service in ${diag.timeToService ?? '?'} month(s) / ${distanceToServiceDisplay} (${serviceLifeLevel}% remaining)`;
             if (anyFault !== this.lastWarningState) {
                 this.platform.log.info(`Diagnostics: ${anyFault ? 'FAULT ACTIVE' : 'All OK'} | ${serviceInfo}`);
                 this.lastWarningState = anyFault;

@@ -11,21 +11,14 @@ export interface VehicleStatus {
     };
     locked?: boolean;
 }
-export interface RechargeStatus {
-    chargeLevel?: number;
-    targetChargeLevel?: number;
-    electricRange?: number;
-    estimatedChargingTime?: number;
-    connectionStatus?: string;
-    systemStatus?: string;
-    chargingType?: string;
-    powerStatus?: string;
-}
 export interface TokenSet {
     access_token: string;
     refresh_token: string;
     expires_in: number;
     expiresAt: number;
+    /** Unix ms when the OAuth grant was first established. Preserved through every token rotation.
+     *  Stamped on first successful auth; used to warn before the 6-month hard expiry. */
+    grantedAt?: number;
 }
 export interface AuthFlowState {
     flowId: string;
@@ -92,7 +85,6 @@ export declare class VolvoApiClient {
     }>;
     getStatistics(): Promise<{
         distanceToEmptyTank?: number;
-        distanceToEmptyBattery?: number;
     }>;
     getDoorsAndLocks(): Promise<VehicleStatus>;
     getFuel(): Promise<Pick<VehicleStatus, 'fuelAmount' | 'fuelAmountLevel'>>;
@@ -105,7 +97,6 @@ export declare class VolvoApiClient {
     honk(): Promise<void>;
     flash(): Promise<void>;
     honkAndFlash(): Promise<void>;
-    getRechargeStatus(): Promise<RechargeStatus>;
     getLocation(): Promise<{
         latitude: number;
         longitude: number;

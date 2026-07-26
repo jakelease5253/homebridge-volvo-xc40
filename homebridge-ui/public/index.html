@@ -545,7 +545,7 @@ code { font-family: 'SF Mono', ui-monospace, monospace; font-size: 11px; color: 
       <div class="icon-chip" style="background:var(--green-bg)">⚡</div>
       Energy
     </div>
-    <span class="badge badge-muted" id="bdgEnergy">0 / 5</span>
+    <span class="badge badge-muted" id="bdgEnergy">0 / 4</span>
   </div>
   <div class="bento" id="bentoEnergy"></div>
 </div>
@@ -604,20 +604,6 @@ code { font-family: 'SF Mono', ui-monospace, monospace; font-size: 11px; color: 
     <span class="chevron">▾</span>
   </div>
   <div class="coll-body" style="margin-top:14px">
-    <div class="row">
-      <div class="row-label">
-        EV low charge alert
-        <small>HomeKit notifies when charge drops below this</small>
-      </div>
-      <div>
-        <div class="stepper">
-          <button onclick="step('cfgEvLow', -5, 1, 80)">−</button>
-          <input type="number" id="cfgEvLow" value="20" onchange="dirty()">
-          <button onclick="step('cfgEvLow', 5, 1, 80)">+</button>
-        </div>
-        <div style="text-align:right;font-size:11px;color:var(--text-3);margin-top:3px">%</div>
-      </div>
-    </div>
     <div class="row" style="margin-bottom:0">
       <div class="row-label">
         Service alert threshold
@@ -783,18 +769,16 @@ const FEATURES = {
     { id:'showDiagnostics', label:'Diagnostics', icon:'🔧', bg:'var(--amber-bg)',  desc:'Oil, brakes, tyres, service life' },
   ],
   energy: [
-    { id:'showFuel',        label:'Fuel Level',    icon:'⛽', bg:'var(--amber-bg)',  desc:'Tank % and range (km to empty)' },
-    { id:'showCharging',    label:'EV Battery',    icon:'⚡', bg:'var(--green-bg)',  desc:'Charge level + low-charge alerts' },
-    { id:'showChargingEta', label:'Charging ETA',  icon:'⏱', bg:'var(--green-bg)',  desc:'Minutes to full shown in tile name' },
-    { id:'showRange',       label:'Range',         icon:'🗺', bg:'var(--purple-bg)', desc:'EV & fuel range readouts' },
+    { id:'showFuel',        label:'Fuel Level',    icon:'⛽', bg:'var(--amber-bg)',  desc:'Tank % and range to empty' },
+    { id:'showRange',       label:'Range',         icon:'🗺', bg:'var(--purple-bg)', desc:'Fuel range readout' },
     { id:'rangeStandalone', label:'Range as Tiles',icon:'📊', bg:'var(--purple-bg)', desc:'Standalone tiles vs sub-sensors' },
+    { id:'imperialUnits',   label:'Imperial Units',icon:'📏', bg:'var(--blue-bg)',   desc:'Show range in miles instead of km' },
   ],
 };
 
 /* ── Defaults (schema values) ────────────────────────────────────────────── */
 const DEFAULTS = {
   name: 'Volvo XC90',
-  evLowChargeThreshold: 20,
   tankCapacityLiters: 70,
   engineStartDuration: 15,
   serviceIntervalMonths: 12,
@@ -805,19 +789,19 @@ const DEFAULTS = {
   showLock: true, showClimate: true, showEngine: false,
   showHonkFlash: true, showHonk: false, showFlash: false,
   showDoors: true, showWindows: true, showLeftOpen: false, showDiagnostics: true,
-  showFuel: true, showCharging: true, showChargingEta: false, showRange: true, rangeStandalone: true,
+  showFuel: true, showRange: true, rangeStandalone: true, imperialUnits: false,
   showLocation: false,
   showRefresh: false, debug: false, forceReauth: false,
 };
 
 const OAUTH_SCOPES = [
-  'openid','conve:battery_charge_level','conve:brake_status','conve:climatization_start_stop',
+  'openid','conve:brake_status','conve:climatization_start_stop',
   'conve:command_accessibility','conve:commands','conve:diagnostics_engine_status',
   'conve:diagnostics_workshop','conve:doors_status','conve:engine_start_stop','conve:engine_status',
   'conve:fuel_status','conve:honk_flash','conve:lock','conve:lock_status','conve:navigation',
   'conve:odometer_status','conve:trip_statistics','conve:tyre_status','conve:unlock',
   'conve:vehicle_relation','conve:warnings','conve:windows_status',
-  'energy:capability:read','energy:state:read','location:read',
+  'location:read',
 ].join(' ');
 
 let cfg = {};
@@ -877,7 +861,6 @@ function populate() {
   set('cfgName',      cfg.name            || '');
   set('cfgVccApiKey', cfg.vccApiKey       || '');
   set('cfgVin',       cfg.vin             || '');
-  setNum('cfgEvLow',    cfg.evLowChargeThreshold);
   setNum('cfgTank',     cfg.tankCapacityLiters);
   setNum('cfgEngDur',   cfg.engineStartDuration);
   setNum('cfgSvcMo',    cfg.serviceIntervalMonths);
@@ -1173,7 +1156,6 @@ async function syncConfig() {
     name:     g('cfgName').value.trim() || 'Volvo XC90',
     vccApiKey: g('cfgVccApiKey').value.trim(),
     vin:       g('cfgVin').value.trim(),
-    evLowChargeThreshold: getNum('cfgEvLow',    20),
     tankCapacityLiters:   getNum('cfgTank',     70),
     engineStartDuration:  getNum('cfgEngDur',   15),
     serviceIntervalMonths:getNum('cfgSvcMo',    12),

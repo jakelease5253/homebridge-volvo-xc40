@@ -905,7 +905,9 @@ function g(id)         { return document.getElementById(id); }
 
 /* ── Auth card ───────────────────────────────────────────────────────────── */
 function updateAuthCard() {
-  const ok = cfg.clientId && cfg.clientSecret && cfg.refreshToken;
+  // Must be a real boolean: classList.toggle(name, undefined) is a plain toggle,
+  // which hid the "Set up OAuth" button for every not-yet-configured user.
+  const ok = !!(cfg.clientId && cfg.clientSecret && cfg.refreshToken);
   g('stateConnected').classList.toggle('hidden', !ok);
   g('stateEmpty').classList.toggle('hidden',  ok);
   g('authBadge').className   = ok ? 'badge badge-green' : 'badge badge-muted';
@@ -956,7 +958,7 @@ async function generateVerifier() {
 
 async function sha256Base64Url(str) {
   // crypto.subtle is unavailable in the Homebridge UI webview — delegate to Node via server
-  const res = await homebridge.request('/pkce-challenge', { verifier: str });
+  const res = await requestWithTimeout('/pkce-challenge', { verifier: str }, 10000);
   return res.challenge;
 }
 
@@ -1000,7 +1002,27 @@ async function genUrl() {
   }
 }
 
-function copyUrl()  { navigator.clipboard.writeText(authUrl).then(() => homebridge.toast.success('URL copied')); }
+function copyUrl() {
+  // navigator.clipboard needs a secure context — most Homebridge UIs run on plain
+  // http://, so fall back to the legacy textarea + execCommand path there.
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(authUrl).then(() => homebridge.toast.success('URL copied'));
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = authUrl;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    homebridge.toast.success('URL copied');
+  } catch (_) {
+    homebridge.toast.error('Copy failed — select the URL text and copy it manually');
+  }
+  document.body.removeChild(ta);
+}
 function openUrl()  { window.open(authUrl, '_blank'); setTimeout(() => wsGo(3), 600); }
 
 async function finishOAuth() {

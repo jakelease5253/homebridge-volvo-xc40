@@ -69,18 +69,27 @@ class OAuthUiServer extends HomebridgePluginUiServer {
 
     const basicAuth = 'Basic ' + Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
 
-    const res = await axios.post(
-      TOKEN_URL,
-      qs.stringify({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: redirectUri,
-        code_verifier: verifier,
-      }),
-      { headers: { Authorization: basicAuth, 'content-type': 'application/x-www-form-urlencoded' } },
-    );
+    let res;
+    try {
+      res = await axios.post(
+        TOKEN_URL,
+        qs.stringify({
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: redirectUri,
+          code_verifier: verifier,
+        }),
+        { headers: { Authorization: basicAuth, 'content-type': 'application/x-www-form-urlencoded' } },
+      );
+    } catch (err) {
+      // Surface Volvo's actual OAuth error instead of a generic axios message
+      const data = err.response?.data;
+      const detail = data?.error_description || data?.error || err.message;
+      throw new Error(`Token exchange failed (HTTP ${err.response?.status ?? 'no response'}): ${detail}`);
+    }
 
     const refreshToken = res.data.refresh_token;
+    if (!refreshToken) throw new Error('Volvo did not return a refresh token — check that your app is published.');
     return { success: true, clientId, clientSecret, refreshToken };
   }
 }

@@ -25,6 +25,11 @@ Personal fork of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzeler
 ### Changed
 - The Energy tile is now the Fuel tile (fuel level + optional tank range sub-sensor).
 
+### Fixed
+- **The "Set up OAuth" wizard button never appeared for unconfigured installs.** `classList.toggle('hidden', undefined)` performs a plain toggle instead of a force-remove, so the Authentication card hid its setup button for every user who had not already completed OAuth — the wizard was unreachable exactly for the people who needed it. The state check is now a real boolean.
+- The Copy URL button in the OAuth wizard now works on plain-HTTP Homebridge UIs (falls back to `execCommand('copy')` when the Clipboard API is unavailable).
+- Token-exchange failures in the wizard now show Volvo's actual OAuth error (e.g. "Invalid client or client credentials") instead of a generic message, and the PKCE step times out with a clear error instead of hanging.
+
 ## [1.3.11] - 2026-06-08
 
 ### Fixed

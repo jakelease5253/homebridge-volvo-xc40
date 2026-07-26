@@ -1,33 +1,73 @@
 <style>
 /* ── Design tokens ──────────────────────────────────────────────────────── */
+/* Light theme by default; the Homebridge UI stamps a `dark-mode` theme class
+   on <body> when the user runs a dark theme, which flips the overrides below. */
 :root {
-  --bg:           #0d0d0d;
-  --surface:      #161616;
-  --surface-2:    #1e1e1e;
-  --surface-3:    #272727;
-  --border:       #2a2a2a;
-  --border-hi:    #3d3d3d;
-  --text:         #f0f0f0;
-  --text-2:       #aaa;
-  --text-3:       #666;
-  --accent:       #e83e8c;
-  --accent-bg:    rgba(232,62,140,0.12);
-  --accent-border:rgba(232,62,140,0.35);
-  --green:        #22c55e;
-  --green-bg:     rgba(34,197,94,0.1);
-  --green-border: rgba(34,197,94,0.35);
-  --amber:        #f59e0b;
-  --amber-bg:     rgba(245,158,11,0.1);
-  --blue:         #3b82f6;
-  --blue-bg:      rgba(59,130,246,0.1);
-  --red:          #ef4444;
-  --red-bg:       rgba(239,68,68,0.1);
-  --purple:       #a855f7;
-  --purple-bg:    rgba(168,85,247,0.1);
+  --bg:           #f4f4f6;
+  --surface:      #ffffff;
+  --surface-2:    #f4f4f6;
+  --surface-3:    #e9e9ee;
+  --border:       #e2e2e8;
+  --border-hi:    #c9c9d3;
+  --text:         #1c1c1e;
+  --text-2:       #55555e;
+  --text-3:       #83838d;
+  --accent:       #d63384;
+  --accent-bg:    rgba(214,51,132,0.08);
+  --accent-border:rgba(214,51,132,0.30);
+  --green:        #16a34a;
+  --green-bg:     rgba(22,163,74,0.10);
+  --green-border: rgba(22,163,74,0.35);
+  --amber:        #d97706;
+  --amber-bg:     rgba(217,119,6,0.12);
+  --blue:         #2563eb;
+  --blue-bg:      rgba(37,99,235,0.10);
+  --red:          #dc2626;
+  --red-bg:       rgba(220,38,38,0.10);
+  --purple:       #9333ea;
+  --purple-bg:    rgba(147,51,234,0.10);
+  --blue-text:    #1d4ed8;
+  --green-text:   #15803d;
+  --red-text:     #b91c1c;
+  --amber-text:   #b45309;
+  --code:         #1d4ed8;
+  --knob-shadow:  rgba(0,0,0,0.25);
   --r:            12px;
   --r-sm:         8px;
   --r-xs:         6px;
   --gap:          10px;
+}
+
+body[class*="dark-mode"] {
+  --bg:           #1b1b20;
+  --surface:      #24242b;
+  --surface-2:    #2c2c35;
+  --surface-3:    #36363f;
+  --border:       #3b3b46;
+  --border-hi:    #50505c;
+  --text:         #f2f2f5;
+  --text-2:       #b8b8c2;
+  --text-3:       #8b8b96;
+  --accent:       #e83e8c;
+  --accent-bg:    rgba(232,62,140,0.14);
+  --accent-border:rgba(232,62,140,0.40);
+  --green:        #22c55e;
+  --green-bg:     rgba(34,197,94,0.14);
+  --green-border: rgba(34,197,94,0.40);
+  --amber:        #f59e0b;
+  --amber-bg:     rgba(245,158,11,0.14);
+  --blue:         #3b82f6;
+  --blue-bg:      rgba(59,130,246,0.14);
+  --red:          #ef4444;
+  --red-bg:       rgba(239,68,68,0.14);
+  --purple:       #a855f7;
+  --purple-bg:    rgba(168,85,247,0.14);
+  --blue-text:    #93c5fd;
+  --green-text:   #86efac;
+  --red-text:     #fca5a5;
+  --amber-text:   #fcd34d;
+  --code:         #88ccff;
+  --knob-shadow:  rgba(0,0,0,0.5);
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────────── */
@@ -45,6 +85,9 @@ body {
 /* ── Card ───────────────────────────────────────────────────────────────── */
 .card {
   background: var(--surface);
+  /* Explicit color: the Homebridge UI injects its own theme stylesheet into
+     custom-UI iframes, which overrides inherited body text color. */
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--r);
   padding: 16px;
@@ -151,7 +194,7 @@ body {
   border-radius: 50%;
   top: 2px; left: 2px;
   transition: transform .2s;
-  box-shadow: 0 1px 3px rgba(0,0,0,.5);
+  box-shadow: 0 1px 3px var(--knob-shadow);
 }
 .toggle input:checked + .toggle-track              { background: var(--accent); border-color: var(--accent); }
 .toggle input:checked + .toggle-track::after       { transform: translateX(15px); }
@@ -287,10 +330,10 @@ textarea.field-input { resize: vertical; min-height: 66px; }
   font-size: 12px; line-height: 1.5;
   margin-top: 10px;
 }
-.alert-info  { background: var(--blue-bg);  border-left: 3px solid var(--blue);  color: #93c5fd; }
-.alert-green { background: var(--green-bg); border-left: 3px solid var(--green); color: #86efac; }
-.alert-red   { background: var(--red-bg);   border-left: 3px solid var(--red);   color: #fca5a5; }
-.alert-amber { background: var(--amber-bg); border-left: 3px solid var(--amber); color: #fcd34d; }
+.alert-info  { background: var(--blue-bg);  border-left: 3px solid var(--blue);  color: var(--blue-text); }
+.alert-green { background: var(--green-bg); border-left: 3px solid var(--green); color: var(--green-text); }
+.alert-red   { background: var(--red-bg);   border-left: 3px solid var(--red);   color: var(--red-text); }
+.alert-amber { background: var(--amber-bg); border-left: 3px solid var(--amber); color: var(--amber-text); }
 
 /* ── URL display ────────────────────────────────────────────────────────── */
 .url-box {
@@ -300,7 +343,7 @@ textarea.field-input { resize: vertical; min-height: 66px; }
   padding: 10px 12px;
   font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
   font-size: 11px;
-  color: #88ccff;
+  color: var(--code);
   word-break: break-all;
   line-height: 1.6;
   margin: 10px 0;
@@ -350,7 +393,7 @@ textarea.field-input { resize: vertical; min-height: 66px; }
 
 /* ── Utility ────────────────────────────────────────────────────────────── */
 .hidden { display: none !important; }
-code { font-family: 'SF Mono', ui-monospace, monospace; font-size: 11px; color: #88ccff; }
+code { font-family: 'SF Mono', ui-monospace, monospace; font-size: 11px; color: var(--code); }
 </style>
 
 <!-- ── AUTH STATUS CARD ─────────────────────────────────────────────────── -->
@@ -543,8 +586,8 @@ code { font-family: 'SF Mono', ui-monospace, monospace; font-size: 11px; color: 
   <div class="card-hd">
     <div class="card-title">
       <div class="icon-chip" style="background:var(--green-bg)">⚡</div>
-      Energy
-    </div>
+      Fuel &amp; Range
+</div>
     <span class="badge badge-muted" id="bdgEnergy">0 / 4</span>
   </div>
   <div class="bento" id="bentoEnergy"></div>

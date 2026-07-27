@@ -28,6 +28,8 @@ export class WindowsAccessory {
     // Summary sensor drives the tile — find by subtype so renames don't cause conflicts
     const summary = accessory.services.find(s => s.subtype === 'summary' && s.UUID === Service.ContactSensor.UUID)
       || accessory.addService(Service.ContactSensor, 'All Windows', 'summary');
+    summary.displayName = 'All Windows';
+    summary.setCharacteristic(Characteristic.Name, 'All Windows');
     summary.setCharacteristic(Characteristic.ConfiguredName, 'All Windows');
     this.services.set('summary', summary);
 
@@ -36,6 +38,7 @@ export class WindowsAccessory {
       const svc = accessory.services.find(s => s.subtype === win.key && s.UUID === Service.ContactSensor.UUID)
         || accessory.addService(Service.ContactSensor, win.label, win.key);
       svc.displayName = win.label;
+      svc.setCharacteristic(Characteristic.Name, win.label);
       svc.setCharacteristic(Characteristic.ConfiguredName, win.label);
       this.services.set(win.key, svc);
     }

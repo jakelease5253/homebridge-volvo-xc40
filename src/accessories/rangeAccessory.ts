@@ -20,6 +20,7 @@ export class TankRangeAccessory {
     this.service = accessory.getService(Service.LightSensor)
       || accessory.addService(Service.LightSensor, `Tank Range ${unit}`, 'tank');
     this.service.addOptionalCharacteristic(Characteristic.ConfiguredName);
+    this.service.setCharacteristic(Characteristic.Name, `Tank Range ${unit}`);
     this.service.setCharacteristic(Characteristic.ConfiguredName, `Tank Range ${unit}`);
     this.service.getCharacteristic(Characteristic.CurrentAmbientLightLevel)
       .onGet(() => Math.max(0.0001, this.range));

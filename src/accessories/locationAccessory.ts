@@ -37,6 +37,7 @@ export class LocationAccessory {
     this.service = accessory.getService(Service.OccupancySensor)
       || accessory.addService(Service.OccupancySensor, 'Car at Home', 'location');
     this.service.addOptionalCharacteristic(Characteristic.ConfiguredName);
+    this.service.setCharacteristic(Characteristic.Name, 'Car at Home');
     this.service.setCharacteristic(Characteristic.ConfiguredName, 'Car at Home');
     this.service.getCharacteristic(Characteristic.OccupancyDetected)
       .onGet(() => this.isHome

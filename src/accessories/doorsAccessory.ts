@@ -29,6 +29,8 @@ export class DoorsAccessory {
     // Summary sensor added first — HomeKit uses the first service as the tile state
     const summary = accessory.services.find(s => s.subtype === 'summary' && s.UUID === Service.ContactSensor.UUID)
       || accessory.addService(Service.ContactSensor, 'All Doors', 'summary');
+    summary.displayName = 'All Doors';
+    summary.setCharacteristic(Characteristic.Name, 'All Doors');
     summary.setCharacteristic(Characteristic.ConfiguredName, 'All Doors');
     this.services.set('summary', summary);
 
@@ -37,6 +39,7 @@ export class DoorsAccessory {
       const svc = accessory.services.find(s => s.subtype === door.key && s.UUID === Service.ContactSensor.UUID)
         || accessory.addService(Service.ContactSensor, door.label, door.key);
       svc.displayName = door.label;
+      svc.setCharacteristic(Characteristic.Name, door.label);
       svc.setCharacteristic(Characteristic.ConfiguredName, door.label);
       this.services.set(door.key, svc);
       platform.dbg(`Registered door sensor: ${door.label}`);

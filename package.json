@@ -1,6 +1,6 @@
 {
   "name": "homebridge-volvo-xc40",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Homebridge plugin for Volvo vehicles via the Volvo Connected Vehicle API v2 — fuel, range (km or miles), locks, climate, diagnostics, and more",
   "author": "Codzelerate <contact@codzelerate.com>",
   "license": "MIT",

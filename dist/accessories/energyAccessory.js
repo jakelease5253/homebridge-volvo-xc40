@@ -50,6 +50,7 @@ class EnergyAccessory {
             this.fuelService = accessory.services.find(s => s.subtype === 'fuel' && s.UUID === Service.HumiditySensor.UUID)
                 || accessory.addService(Service.HumiditySensor, 'Fuel Level', 'fuel');
             this.fuelService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+            this.fuelService.setCharacteristic(Characteristic.Name, 'Fuel Level');
             this.fuelService.setCharacteristic(Characteristic.ConfiguredName, 'Fuel Level');
             this.fuelService.getCharacteristic(Characteristic.CurrentRelativeHumidity)
                 .onGet(() => this.fuelLevel);
@@ -58,6 +59,7 @@ class EnergyAccessory {
                 this.tankRangeService = accessory.services.find(s => s.subtype === 'tank-range' && s.UUID === Service.LightSensor.UUID)
                     || accessory.addService(Service.LightSensor, `Tank Range ${platform.distanceUnit}`, 'tank-range');
                 this.tankRangeService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+                this.tankRangeService.setCharacteristic(Characteristic.Name, `Tank Range ${platform.distanceUnit}`);
                 this.tankRangeService.setCharacteristic(Characteristic.ConfiguredName, `Tank Range ${platform.distanceUnit}`);
                 this.tankRangeService.getCharacteristic(Characteristic.CurrentAmbientLightLevel)
                     .onGet(() => Math.max(0.0001, this.tankRange));

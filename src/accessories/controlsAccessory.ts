@@ -40,6 +40,7 @@ export class ControlsAccessory {
       this.climateService = accessory.getService('Climate')
         || accessory.addService(Service.Switch, 'Climate', 'climate');
       this.climateService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      this.climateService.setCharacteristic(Characteristic.Name, 'Climate');
       this.climateService.setCharacteristic(Characteristic.ConfiguredName, 'Climate');
       this.climateService.getCharacteristic(Characteristic.On)
         .onGet(() => {
@@ -70,6 +71,7 @@ export class ControlsAccessory {
       this.honkService = accessory.getService('Honk')
         || accessory.addService(Service.Switch, 'Honk', 'honk');
       this.honkService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      this.honkService.setCharacteristic(Characteristic.Name, 'Honk');
       this.honkService.setCharacteristic(Characteristic.ConfiguredName, 'Honk');
       this.honkService.getCharacteristic(Characteristic.On)
         .onGet(() => false)
@@ -95,6 +97,7 @@ export class ControlsAccessory {
       this.flashService = accessory.getService('Flash')
         || accessory.addService(Service.Switch, 'Flash', 'flash');
       this.flashService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      this.flashService.setCharacteristic(Characteristic.Name, 'Flash');
       this.flashService.setCharacteristic(Characteristic.ConfiguredName, 'Flash');
       this.flashService.getCharacteristic(Characteristic.On)
         .onGet(() => false)
@@ -119,6 +122,7 @@ export class ControlsAccessory {
       this.honkFlashService = accessory.getService('Honk and Flash')
         || accessory.addService(Service.Switch, 'Honk and Flash', 'honk-flash');
       this.honkFlashService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      this.honkFlashService.setCharacteristic(Characteristic.Name, 'Honk and Flash');
       this.honkFlashService.setCharacteristic(Characteristic.ConfiguredName, 'Honk and Flash');
       this.honkFlashService.getCharacteristic(Characteristic.On)
         .onGet(() => false)
@@ -143,6 +147,7 @@ export class ControlsAccessory {
       this.refreshService = accessory.getService('Refresh')
         || accessory.addService(Service.Switch, 'Refresh', 'refresh');
       this.refreshService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      this.refreshService.setCharacteristic(Characteristic.Name, 'Refresh');
       this.refreshService.setCharacteristic(Characteristic.ConfiguredName, 'Refresh');
       this.refreshService.getCharacteristic(Characteristic.On)
         .onGet(() => false)
@@ -164,6 +169,7 @@ export class ControlsAccessory {
       this.engineService = accessory.getService('Remote Start')
         || accessory.addService(Service.Switch, 'Remote Start', 'engine');
       this.engineService.addOptionalCharacteristic(Characteristic.ConfiguredName);
+      this.engineService.setCharacteristic(Characteristic.Name, 'Remote Start');
       this.engineService.setCharacteristic(Characteristic.ConfiguredName, 'Remote Start');
       this.engineService.getCharacteristic(Characteristic.On)
         .onGet(() => {

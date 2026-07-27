@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-07-26
+
+### Fixed
+- Explicit `Name` characteristic on every sub-service (doors, windows, controls, fuel, range, location) so HomeKit shows deterministic sensor names on fresh pairings instead of auto-generated ones.
+
 ## [2.0.0] - 2026-07-26 (fork)
 
 Personal fork of [Codzelerate/homebridge-volvo-xc90](https://github.com/Codzelerate/homebridge-volvo-xc90) for petrol-only variants. Works with any Volvo supported by the Connected Vehicle API.
